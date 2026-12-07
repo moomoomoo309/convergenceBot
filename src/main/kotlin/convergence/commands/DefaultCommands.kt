@@ -36,9 +36,11 @@ fun registerDefaultCommands() {
             { -> exitProcess(0) },
             "Exits the bot.",
             "exit (Takes no arguments)"
-        ),
-        Command.of(
-            UniversalProtocol, "help", listOf(ArgumentSpec("Command-or-page", ArgumentType.STRING)), ::help,
+        ), Command.of(
+            UniversalProtocol,
+            "help",
+            listOf(ArgumentSpec("Command-or-page", ArgumentType.STRING)),
+            ::help,
             "Provides a paginated list of commands and their syntax, or specific help on a single command.",
             "help [command] or help [page number]"
         ),

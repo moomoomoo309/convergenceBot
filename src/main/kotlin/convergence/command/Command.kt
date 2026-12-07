@@ -193,7 +193,7 @@ data class Alias(
 // identity guard would reject.
 
 @Suppress("UNCHECKED_CAST")
-fun <C : Chat<*>, U : User<*>> Protocol<C, U, *, *>.commandOf(
+fun <C : Chat<*>, U : User<*>> Protocol<C, U, *, *>.stringCommand(
     name: String,
     argSpecs: List<ArgumentSpec>,
     function: (args: List<String>, chat: C, sender: U) -> String?,
@@ -216,7 +216,7 @@ fun <C : Chat<*>, U : User<*>> Protocol<C, U, *, *>.commandOf(
 }
 
 @Suppress("UNCHECKED_CAST")
-fun <C : Chat<*>, U : User<*>> Protocol<C, U, *, *>.commandOf(
+fun <C : Chat<*>, U : User<*>> Protocol<C, U, *, *>.stringCommand(
     name: String,
     argSpecs: List<ArgumentSpec>,
     function: (args: List<String>, chat: C) -> String?,
@@ -238,7 +238,7 @@ fun <C : Chat<*>, U : User<*>> Protocol<C, U, *, *>.commandOf(
     )
 }
 
-fun <C : Chat<*>, U : User<*>> Protocol<C, U, *, *>.commandOf(
+fun <C : Chat<*>, U : User<*>> Protocol<C, U, *, *>.stringCommand(
     name: String,
     argSpecs: List<ArgumentSpec>,
     function: (args: List<String>) -> String?,
@@ -247,7 +247,7 @@ fun <C : Chat<*>, U : User<*>> Protocol<C, U, *, *>.commandOf(
     permissions: PermissionFunction = { _, _, _, _ -> null }
 ): Command = Command.of(this, name, argSpecs, function, helpText, syntaxText, permissions)
 
-fun <C : Chat<*>, U : User<*>> Protocol<C, U, *, *>.commandOf(
+fun <C : Chat<*>, U : User<*>> Protocol<C, U, *, *>.stringCommand(
     name: String,
     argSpecs: List<ArgumentSpec>,
     function: () -> String?,
@@ -255,6 +255,70 @@ fun <C : Chat<*>, U : User<*>> Protocol<C, U, *, *>.commandOf(
     syntaxText: String,
     permissions: PermissionFunction = { _, _, _, _ -> null }
 ): Command = Command.of(this, name, argSpecs, function, helpText, syntaxText, permissions)
+
+@Suppress("UNCHECKED_CAST")
+fun <C : Chat<*>, U : User<*>> Protocol<C, U, *, *>.command(
+    name: String,
+    argSpecs: List<ArgumentSpec>,
+    function: (args: List<String>, chat: C, sender: U) -> OutgoingMessage?,
+    helpText: String,
+    syntaxText: String,
+    permissions: PermissionFunction = { _, _, _, _ -> null }
+): Command {
+    val proto = this
+    return Command(
+        proto, name, argSpecs,
+        { args: List<String>, chat: Chat<*>, sender: User<*> ->
+            if (chat.protocol !== proto || sender.protocol !== proto) {
+                defaultLogger.warn("Command \"$name\" invoked outside ${proto.name}; ignoring.")
+                null
+            } else
+                function(args, chat as C, sender as U)
+        },
+        helpText, syntaxText, permissions
+    )
+}
+
+@Suppress("UNCHECKED_CAST")
+fun <C : Chat<*>, U : User<*>> Protocol<C, U, *, *>.command(
+    name: String,
+    argSpecs: List<ArgumentSpec>,
+    function: (args: List<String>, chat: C) -> OutgoingMessage?,
+    helpText: String,
+    syntaxText: String,
+    permissions: PermissionFunction = { _, _, _, _ -> null }
+): Command {
+    val proto = this
+    return Command(
+        proto, name, argSpecs,
+        { args: List<String>, chat: Chat<*> ->
+            if (chat.protocol !== proto) {
+                defaultLogger.warn("Command \"$name\" invoked outside ${proto.name}; ignoring.")
+                null
+            } else
+                function(args, chat as C)
+        },
+        helpText, syntaxText, permissions
+    )
+}
+
+fun <C : Chat<*>, U : User<*>> Protocol<C, U, *, *>.command(
+    name: String,
+    argSpecs: List<ArgumentSpec>,
+    function: (args: List<String>) -> OutgoingMessage?,
+    helpText: String,
+    syntaxText: String,
+    permissions: PermissionFunction = { _, _, _, _ -> null }
+): Command = Command(this, name, argSpecs, function, helpText, syntaxText, permissions)
+
+fun <C : Chat<*>, U : User<*>> Protocol<C, U, *, *>.command(
+    name: String,
+    argSpecs: List<ArgumentSpec>,
+    function: () -> OutgoingMessage?,
+    helpText: String,
+    syntaxText: String,
+    permissions: PermissionFunction = { _, _, _, _ -> null }
+): Command = Command(this, name, argSpecs, function, helpText, syntaxText, permissions)
 
 // ─── Typed permission registration ────────────────────────────────────────────
 //

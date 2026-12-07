@@ -1,16 +1,12 @@
 package convergence.discord.frat
 
 import convergence.*
-import convergence.command.ArgumentSpec
-import convergence.command.ArgumentType
-import convergence.command.Command
-import convergence.command.PermissionFunction
-import convergence.command.commandOf
-import convergence.command.permissionOf
-import convergence.command.registerCommands
+import convergence.command.*
 import convergence.commands.getUserFromName
 import convergence.discord.*
-import convergence.model.*
+import convergence.model.Chat
+import convergence.model.OutgoingMessage
+import convergence.model.SimpleOutgoingMessage
 import guru.nidi.graphviz.attribute.Color
 import guru.nidi.graphviz.attribute.Style
 import guru.nidi.graphviz.engine.Format
@@ -256,98 +252,84 @@ fun registerFratCommands() {
         return
     }
     registerCommands(
-        Command(
-            DiscordProtocol,
+        DiscordProtocol.command(
             "brotherByRoster",
             listOf(ArgumentSpec("Roster", ArgumentType.STRING)),
             { args: List<String> -> brotherInfo(args) { it.rosterNumber } },
             "Gets information about a particular brother based on their roster number.",
             "brotherByRoster (roster number)",
             isNotPledge
-        ), Command(
-            DiscordProtocol,
+        ), DiscordProtocol.command(
             "brotherByName",
             listOf(ArgumentSpec("Name", ArgumentType.STRING)),
             { args -> brotherInfo(args) { it.getName() } },
             "Gets information about a particular brother based on their first and last name.",
             "brotherByName (name)",
             isNotPledge
-        ), Command(
-            DiscordProtocol,
+        ), DiscordProtocol.command(
             "brotherByNickname",
             listOf(ArgumentSpec("Nickname", ArgumentType.STRING)),
             { args -> brotherInfo(args) { it.nickName } },
             "Gets information about a particular brother based on their nickname.",
             "brotherbynickname (nickname)",
             isNotPledge
-        ), Command(
-            DiscordProtocol,
+        ), DiscordProtocol.command(
             "brotherLine",
             listOf(ArgumentSpec("Name", ArgumentType.STRING)),
-            { args -> brotherLine(args) },
+            ::brotherLine,
             "Gets information about a particular brother's line going down.",
             "brotherLine (name)",
             isNotPledge
-        ), Command(
-            DiscordProtocol,
+        ), DiscordProtocol.command(
             "brotherBigs",
             listOf(ArgumentSpec("Name", ArgumentType.STRING)),
-            { args -> brotherBigs(args) },
+            ::brotherBigs,
             "Gets information about a particular brother's line going up.",
             "brotherBigs (name)",
             isNotPledge
-        ), Command(
-            DiscordProtocol,
+        ), DiscordProtocol.command(
             "fullLine",
             listOf(ArgumentSpec("Name", ArgumentType.STRING)),
-            { args -> fullLine(args) },
+            ::fullLine,
             "Gets information about a particular brother's line going up and down.",
             "fullLine (name)",
             isNotPledge
-        ), Command(
-            DiscordProtocol,
+        ), DiscordProtocol.command(
             "fullTree",
             listOf(ArgumentSpec("Name", ArgumentType.STRING)),
-            { args -> fullTree(args) },
+            ::fullTree,
             "Shows the full tree, with a particular brother's line going up and down highlighted.",
             "fullTree (name)",
             isNotPledge
-        ), Command.of(
-            DiscordProtocol, "updateRoster", listOf(), { ->
+        ), DiscordProtocol.stringCommand(
+            "updateRoster", listOf(), { ->
                 val newRoster = getNewRoster()
                 brotherInfo?.clear()
                 brotherInfo?.addAll(newRoster)
                 Files.write(brotherInfoPath, objectMapper.writeValueAsBytes(newRoster))
                 "Roster updated."
             }, "Updates the brother roster list.", "updateRoster (takes no arguments)"
-        ), Command.of(
-            DiscordProtocol,
-            "registerMentionChat",
-            listOf(ArgumentSpec("user", ArgumentType.STRING)),
-            fct@{ args, chat, _ ->
+        ), DiscordProtocol.stringCommand(
+            "registerMentionChat", listOf(ArgumentSpec("user", ArgumentType.STRING)), fct@{ args, chat, _ ->
                 val name = args.joinToString(" ")
                 val target = getUserFromName(chat, name) ?: return@fct "No user found with name \"$name\"."
                 settings.mentionChats.getOrPut(chat) { mutableMapOf() }.putIfAbsent(target, mutableMapOf())
                 updateSettings()
                 "Chat registered to mention ${getUserName(chat, target)}."
-            },
-            "Registers this chat with the given user as a mention chat.",
-            "registerMentionChat (user)",
-            isNotPledge
-        ), Command.of(
-            DiscordProtocol, "removeMentionChats", listOf(), { _, chat, _ ->
+            }, "Registers this chat with the given user as a mention chat.", "registerMentionChat (user)", isNotPledge
+        ), DiscordProtocol.stringCommand(
+            "removeMentionChats", listOf(), { _, chat, _ ->
                 settings.mentionChats.getOrDefault(chat, mutableMapOf()).clear()
                 updateSettings()
                 "Mention users cleared from this chat."
             }, "Removes all mention users from this chat.", "removeMentionChat (takes no arguments)", isNotPledge
-        ), Command.of(
-            DiscordProtocol,
+        ), DiscordProtocol.stringCommand(
             "mentionChatStats",
             listOf(ArgumentSpec("user", ArgumentType.STRING)),
             { _, chat, _ -> "Mention chat stats for this channel:\n${mentionStats(chat)}" },
             "Lists the stats for this mention chat.",
             "mentionChatStats (takes no arguments)"
-        ), DiscordProtocol.commandOf(
+        ), DiscordProtocol.stringCommand(
             "setAlumnusNickname",
             listOf(
                 ArgumentSpec("rosternumber", ArgumentType.NUMBER),

@@ -3,8 +3,8 @@ package convergence.discord
 import convergence.ReactConfig
 import convergence.command.ArgumentSpec
 import convergence.command.ArgumentType
-import convergence.command.Command
 import convergence.command.registerCommands
+import convergence.command.stringCommand
 import convergence.model.Chat
 import convergence.settings
 import convergence.toEmoji
@@ -60,16 +60,14 @@ private fun uploadImagesTo(args: List<String>, chat: Chat<*>): String {
 @Suppress("LongMethod")
 fun registerDiscordCommands() {
     registerCommands(
-        Command.of(
-            DiscordProtocol,
+        DiscordProtocol.stringCommand(
             "uploadImagesTo",
             listOf(ArgumentSpec("URL", ArgumentType.STRING)),
             ::uploadImagesTo,
             "Sets all images in this channel from here on out to be uploaded to the provided WebDAV URL.",
             "uploadImagesTo (URL)"
         ),
-        Command.of(
-            DiscordProtocol,
+        DiscordProtocol.stringCommand(
             "stopUploadingImages",
             listOf(),
             { _, chat: Chat<*> ->
@@ -80,8 +78,7 @@ fun registerDiscordCommands() {
             "Stops images in this channel from being uploaded anywhere.",
             "stopUploadingImages (takes no arguments)"
         ),
-        Command.of(
-            DiscordProtocol,
+        DiscordProtocol.stringCommand(
             "registerReactChannel",
             listOf(ArgumentSpec("emoji", ArgumentType.STRING), ArgumentSpec("threshold", ArgumentType.INTEGER)),
             ::registerReactChannel,
@@ -89,13 +86,10 @@ fun registerDiscordCommands() {
                     "threshold times or more.",
             "registerReactChannel (emoji) (threshold)"
         ),
-        Command.of(
-            DiscordProtocol,
+        DiscordProtocol.stringCommand(
             "removeReactChannel",
             listOf(),
             cmd@{ _, chat ->
-                if (chat !is DiscordChat)
-                    return@cmd "This command can only be run on discord."
                 settings.reactServers.remove(chat.server)
                 updateSettings()
                 "Messages will no longer be forwarded to this channel based on reactions."
@@ -103,13 +97,10 @@ fun registerDiscordCommands() {
             "Removes messages being forwarded to this channel based on reactions.",
             "removeReactChannel (takes no arguments)"
         ),
-        Command.of(
-            DiscordProtocol,
+        DiscordProtocol.stringCommand(
             "reactChannels",
             listOf(),
             cmd@{ _, chat ->
-                if (chat !is DiscordChat)
-                    return@cmd "This command can only be run on discord."
                 "Reactions that will be sent to this channel: ${
                     settings.reactServers[chat.server]?.firstOrNull { it.destination.id == chat.id }
                         ?.emojis?.toList()?.joinToString(", ") { (emoji, threshold) ->

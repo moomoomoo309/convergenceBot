@@ -21,7 +21,8 @@ interface ProtocolRef {
     fun getBotOf(chat: Chat<*>): User<*>
 }
 
-abstract class Protocol<C : Chat<*>, U : User<*>, IM : IncomingMessage<*>, OM : OutgoingMessage>(override val name: String): ProtocolRef, Comparable<Protocol<*, *, *, *>> {
+abstract class Protocol<C: Chat<*>, U: User<*>, IM: IncomingMessage<*>, OM: OutgoingMessage>(override val name: String):
+    ProtocolRef, Comparable<Protocol<*, *, *, *>> {
     abstract fun init()
     abstract fun configLoaded()
 
@@ -44,15 +45,17 @@ abstract class Protocol<C : Chat<*>, U : User<*>, IM : IncomingMessage<*>, OM : 
      */
     @Suppress("UNCHECKED_CAST")
     protected fun own(chat: Chat<*>): C {
-        if (chat.protocol !== this)
-            throw IllegalArgumentException("Chat ${chat.name} belongs to protocol ${chat.protocol.name}, not $name")
+        require(chat.protocol === this) {
+            "Chat ${chat.name} belongs to protocol ${chat.protocol.name}, not $name"
+        }
         return chat as C
     }
 
     @Suppress("UNCHECKED_CAST")
     protected fun ownUser(user: User<*>): U {
-        if (user.protocol !== this)
-            throw IllegalArgumentException("User ${user.toKey()} belongs to protocol ${user.protocol.name}, not $name")
+        require(user.protocol === this) {
+            "User ${user.toKey()} belongs to protocol ${user.protocol.name}, not $name"
+        }
         return user as U
     }
 

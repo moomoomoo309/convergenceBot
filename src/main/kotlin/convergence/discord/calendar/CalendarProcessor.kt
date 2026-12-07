@@ -11,9 +11,8 @@ import com.github.caldav4j.util.GenerateQuery
 import convergence.*
 import convergence.command.ArgumentSpec
 import convergence.command.ArgumentType
-import convergence.command.Command
-import convergence.command.commandOf
 import convergence.command.registerCommands
+import convergence.command.stringCommand
 import convergence.discord.*
 import convergence.model.Chat
 import convergence.model.User
@@ -465,43 +464,42 @@ fun Instant.toIDate(): DateTime {
 @SuppressWarnings("LongMethod")
 fun registerCalendarCommands() {
     registerCommands(
-        Command.of(
-            DiscordProtocol,
+        DiscordProtocol.stringCommand(
             "syncCalendar",
             listOf(ArgumentSpec("URL", ArgumentType.STRING)),
             CalendarProcessor::syncCommand,
             "Sync a CalDAV calendar to discord events.",
             "syncCalendar (URL)"
         ),
-        DiscordProtocol.commandOf(
+        DiscordProtocol.stringCommand(
             "resyncCalendar",
             listOf(),
             { _, chat -> CalendarProcessor.syncCalendars(chat) },
             "Resyncs all calendars in this server.",
             "resyncCalendar (Takes no parameters)"
         ),
-        DiscordProtocol.commandOf(
+        DiscordProtocol.stringCommand(
             "dryResyncCalendar",
             listOf(),
             { _, chat -> CalendarProcessor.syncCalendars(chat, true) },
             "Tries to resyncs all calendars in this server, but does not actually add or remove anything.",
             "dryResyncCalendar (Takes no parameters)"
         ),
-        DiscordProtocol.commandOf(
+        DiscordProtocol.stringCommand(
             "resyncAllCalendars",
             listOf(),
             { _, chat -> CalendarProcessor.syncAllCalendars(chat) },
             "Resyncs all calendars in all servers.",
             "resyncAllCalendars (Takes no parameters)"
         ),
-        DiscordProtocol.commandOf(
+        DiscordProtocol.stringCommand(
             "dryResyncAllCalendars",
             listOf(),
             { _, chat -> CalendarProcessor.syncAllCalendars(chat, true) },
             "Tries to resync all calendars in all servers, but does not actually add or remove anything.",
             "dryResyncAllCalendars (Takes no parameters)"
         ),
-        DiscordProtocol.commandOf(
+        DiscordProtocol.stringCommand(
             "unsyncCalendar",
             listOf(ArgumentSpec("URL", ArgumentType.STRING)),
             { args, chat ->
@@ -513,7 +511,7 @@ fun registerCalendarCommands() {
             "Removes a synced calendar.",
             "unsyncCalendar (URL)"
         ),
-        DiscordProtocol.commandOf(
+        DiscordProtocol.stringCommand(
             "syncedCalendars",
             listOf(),
             { _, chat ->
@@ -524,8 +522,7 @@ fun registerCalendarCommands() {
             "Prints out all the synced calendars in this chat.",
             "syncedCalendars (Takes no parameters)"
         ),
-        Command.of(
-            DiscordProtocol,
+        DiscordProtocol.stringCommand(
             "addCalendarNotification",
             listOf(
                 ArgumentSpec("URL", ArgumentType.STRING),
@@ -536,8 +533,7 @@ fun registerCalendarCommands() {
             "Registers this channel to receive event notifications from a CalDAV calendar.",
             "addCalendarNotification (URL) [mention @user] [regex pattern to filter events to be mentioned for]"
         ),
-        Command.of(
-            DiscordProtocol,
+        DiscordProtocol.stringCommand(
             "removeCalendarNotification",
             listOf(
                 ArgumentSpec("URL", ArgumentType.STRING),
@@ -547,8 +543,7 @@ fun registerCalendarCommands() {
             "Removes notification registration for a CalDAV calendar.",
             "removeCalendarNotification (URL) [mention]"
         ),
-        Command.of(
-            DiscordProtocol,
+        DiscordProtocol.stringCommand(
             "listCalendarNotifications",
             listOf(),
             { _, chat ->
@@ -559,8 +554,7 @@ fun registerCalendarCommands() {
             "Lists all registered calendar notification channels in this server.",
             "listCalendarNotifications (Takes no arguments)"
         ),
-        Command.of(
-            DiscordProtocol,
+        DiscordProtocol.stringCommand(
             "syncCalendarNotifications",
             listOf(),
             { ->

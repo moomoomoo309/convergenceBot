@@ -9,7 +9,8 @@ import convergence.model.User
 import convergence.protocol.HasNicknames
 import java.util.concurrent.atomic.AtomicInteger
 
-typealias MessageCallback = (chat: Chat<*>, sender: User<*>, message: IncomingMessage<*>, images: Array<out Image>) -> Unit
+typealias MessageCallback =
+            (chat: Chat<*>, sender: User<*>, message: IncomingMessage<*>, images: Array<out Image>) -> Unit
 class BotState {
     val chatMap: MutableMap<Int, Chat<*>> = mutableMapOf()
     val reverseChatMap: MutableMap<Chat<*>, Int> = mutableMapOf()

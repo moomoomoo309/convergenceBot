@@ -119,7 +119,8 @@ class DiscordChat(name: String, override val id: Long, @JsonIgnore val channel: 
 }
 
 class DiscordMessageHistory(val msg: Message, override val id: Long):
-    MessageHistory<DiscordIncomingMessage>(DiscordIncomingMessage(msg), msg.timeCreated, DiscordUser(msg.author)), DiscordObject {
+    MessageHistory<DiscordIncomingMessage>(DiscordIncomingMessage(msg), msg.timeCreated, DiscordUser(msg.author)),
+    DiscordObject {
     constructor(msg: Message): this(msg, msg.idLong)
 }
 
@@ -407,7 +408,12 @@ object DiscordProtocol: Protocol<DiscordChat, DiscordUser, DiscordIncomingMessag
     }
 
 
-    override fun sendImages(chat: DiscordChat, sender: DiscordUser, message: OutgoingMessage, vararg images: Image): Boolean {
+    override fun sendImages(
+        chat: DiscordChat,
+        sender: DiscordUser,
+        message: OutgoingMessage,
+        vararg images: Image
+    ): Boolean {
         if (!images.isArrayOf<DiscordImage>()) return false
         @Suppress("UNCHECKED_CAST", "KotlinConstantConditions")
         val discordImages = images as Array<DiscordImage>
@@ -432,13 +438,21 @@ object DiscordProtocol: Protocol<DiscordChat, DiscordUser, DiscordIncomingMessag
         }
     }
 
-    override fun editMessage(message: MessageHistory<DiscordIncomingMessage>, oldMessage: DiscordIncomingMessage,
-                             sender: DiscordUser, newMessage: DiscordOutgoingMessage) {
+    override fun editMessage(
+        message: MessageHistory<DiscordIncomingMessage>,
+        oldMessage: DiscordIncomingMessage,
+        sender: DiscordUser,
+        newMessage: DiscordOutgoingMessage
+    ) {
         if (message is DiscordMessageHistory)
             message.msg.editMessage(newMessage.toSimple().text).queue()
     }
 
-    override fun getMessages(chat: DiscordChat, since: OffsetDateTime?, until: OffsetDateTime?): List<DiscordMessageHistory> {
+    override fun getMessages(
+        chat: DiscordChat,
+        since: OffsetDateTime?,
+        until: OffsetDateTime?
+    ): List<DiscordMessageHistory> {
         if (since != null && until != null && since.isAfter(until))
             return emptyList()
         val history = chat.channel.history
@@ -672,6 +686,7 @@ private fun forwardMessageToReactChannel(
     forwardedMessages.getOrPut(server.guild.idLong) { mutableSetOf() }.add(message.data.idLong)
 }
 
+@Suppress("UNUSED_PARAMETER")
 private fun imageUploadChannelHandler(
     chat: DiscordChat,
     sender: DiscordUser,
@@ -689,6 +704,7 @@ private fun imageUploadChannelHandler(
     return true
 }
 
+@Suppress("UNUSED_PARAMETER")
 private fun reactionChannelHandler(
     sender: DiscordUser,
     chat: DiscordChat,
